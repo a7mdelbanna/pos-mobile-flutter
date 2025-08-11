@@ -7,10 +7,16 @@ abstract class AppRoutes {
   
   // Main application routes
   static const String dashboard = '/dashboard';
+  static const String home = '/home';
   static const String pos = '/pos';
   static const String inventory = '/inventory';
   static const String reports = '/reports';
   static const String settings = '/settings';
+  
+  // Additional main routes
+  static const String auditCount = '/audit-count';
+  static const String purchaseBill = '/purchase-bill';
+  static const String products = '/products';
   
   // Product management routes
   static const String productList = '/products';
@@ -46,10 +52,14 @@ abstract class AppRoutes {
     login,
     biometricSetup,
     dashboard,
+    home,
     pos,
     inventory,
     reports,
     settings,
+    auditCount,
+    purchaseBill,
+    products,
     productList,
     productDetail,
     addProduct,
@@ -87,10 +97,14 @@ abstract class AppRoutes {
   static bool isMainNavigationRoute(String route) {
     const mainRoutes = [
       dashboard,
+      home,
       pos,
       inventory,
       reports,
       settings,
+      auditCount,
+      purchaseBill,
+      products,
     ];
     return mainRoutes.contains(route);
   }
@@ -121,6 +135,8 @@ abstract class AppRoutes {
         return 'Biometric Setup';
       case dashboard:
         return 'Dashboard';
+      case home:
+        return 'Home';
       case pos:
         return 'Point of Sale';
       case inventory:
@@ -129,6 +145,12 @@ abstract class AppRoutes {
         return 'Reports';
       case settings:
         return 'Settings';
+      case auditCount:
+        return 'Audit Count';
+      case purchaseBill:
+        return 'Purchase Bill';
+      case products:
+        return 'Products';
       case productList:
         return 'Products';
       case productDetail:

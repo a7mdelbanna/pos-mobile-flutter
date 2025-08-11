@@ -7,8 +7,8 @@ import 'package:google_fonts/google_fonts.dart';
 
 import '../../config/routes.dart';
 import '../../config/app_theme.dart';
-import '../../core/services/service_locator.dart';
-import '../../core/services/auth_service.dart';
+import '../../core/services/mock_service_locator.dart';
+import '../../core/mocks/mock_auth_service.dart';
 import '../../data/models/user.dart';
 import '../widgets/common/loading_overlay.dart';
 
@@ -21,7 +21,7 @@ class HomeScreen extends StatefulWidget {
 
 class _HomeScreenState extends State<HomeScreen> with TickerProviderStateMixin {
   late final AnimationController _animationController;
-  late final AuthService _authService;
+  MockAuthService? _authService;
   User? _currentUser;
   bool _isLoading = false;
   int? _selectedMenuIndex;
@@ -31,7 +31,7 @@ class _HomeScreenState extends State<HomeScreen> with TickerProviderStateMixin {
       title: 'Audit Count',
       subtitle: 'Stock counting & inventory',
       icon: Icons.inventory_2_outlined,
-      route: AppRoutes.auditCount,
+      route: '/audit-count',
       color: Colors.blue,
       isEnabled: true,
     ),
@@ -39,7 +39,7 @@ class _HomeScreenState extends State<HomeScreen> with TickerProviderStateMixin {
       title: 'Purchase Bill',
       subtitle: 'Record purchases',
       icon: Icons.shopping_cart_outlined,
-      route: AppRoutes.purchaseBill,
+      route: '/purchase-bill',
       color: Colors.green,
       isEnabled: true,
     ),
@@ -55,7 +55,7 @@ class _HomeScreenState extends State<HomeScreen> with TickerProviderStateMixin {
       title: 'Reports',
       subtitle: 'View analytics',
       icon: Icons.analytics_outlined,
-      route: AppRoutes.reports,
+      route: '/reports',
       color: Colors.purple,
       isEnabled: true,
     ),
@@ -63,7 +63,7 @@ class _HomeScreenState extends State<HomeScreen> with TickerProviderStateMixin {
       title: 'Products',
       subtitle: 'Manage inventory',
       icon: Icons.category_outlined,
-      route: AppRoutes.products,
+      route: '/products',
       color: Colors.teal,
       isEnabled: true,
     ),
@@ -71,7 +71,7 @@ class _HomeScreenState extends State<HomeScreen> with TickerProviderStateMixin {
       title: 'Settings',
       subtitle: 'App configuration',
       icon: Icons.settings_outlined,
-      route: AppRoutes.settings,
+      route: '/settings',
       color: Colors.grey,
       isEnabled: true,
     ),
@@ -84,7 +84,7 @@ class _HomeScreenState extends State<HomeScreen> with TickerProviderStateMixin {
       duration: const Duration(milliseconds: 800),
       vsync: this,
     );
-    _authService = serviceLocator.get<AuthService>();
+    _authService = MockServiceLocator.instance.authService;
     _loadUserData();
     _animationController.forward();
   }
@@ -97,14 +97,14 @@ class _HomeScreenState extends State<HomeScreen> with TickerProviderStateMixin {
 
   Future<void> _loadUserData() async {
     try {
-      final user = await _authService.getCurrentUser();
+      final user = await _authService?.getCurrentUser();
       if (mounted) {
         setState(() {
           _currentUser = user;
         });
       }
     } catch (e) {
-      // User data might not be available
+      // User data might not be available in demo mode
     }
   }
 
@@ -130,9 +130,9 @@ class _HomeScreenState extends State<HomeScreen> with TickerProviderStateMixin {
     if (shouldLogout == true) {
       setState(() => _isLoading = true);
       try {
-        await _authService.logout();
+        await _authService?.logout();
         if (mounted) {
-          Navigator.of(context).pushReplacementNamed(AppRoutes.login);
+          Navigator.of(context).pushReplacementNamed('/login');
         }
       } catch (e) {
         if (mounted) {

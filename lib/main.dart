@@ -11,13 +11,15 @@ import 'config/app_theme.dart';
 import 'config/app_router.dart';
 import 'config/routes.dart';
 import 'core/services/service_locator.dart';
+import 'core/services/mock_service_locator.dart';
 
 /// Global app configuration
 class AppConfig {
   static const String appName = 'POS Mobile';
-  static const String appVersion = '1.0.0';
+  static const String appVersion = '1.0.0 (Demo)';
   static const bool enableDevicePreview = false;
   static const bool enableLogging = true;
+  static const bool enableMockMode = true; // Enable mock mode by default
 }
 
 /// Main entry point
@@ -82,16 +84,32 @@ Future<void> _initializeCoreServices() async {
     // Initialize Hive for local storage
     await Hive.initFlutter();
     
-    // Initialize service locator
-    await serviceLocator.initialize(
-      config: const ServiceLocatorConfig(
-        enableLogging: AppConfig.enableLogging,
-        enableHealthChecks: true,
-        healthCheckInterval: Duration(seconds: 30),
-      ),
-    );
-    
-    Logger().i('Core services initialized successfully');
+    if (AppConfig.enableMockMode) {
+      // Initialize mock service locator for demo mode
+      await MockServiceLocator.instance.initializeMockMode(
+        config: const ServiceLocatorConfig(
+          enableLogging: AppConfig.enableLogging,
+          enableHealthChecks: false, // Disable for simplicity in demo mode
+          allowOverrides: true,
+        ),
+      );
+      
+      // Perform mock login to simulate authenticated state
+      await MockServiceLocator.instance.mockLogin();
+      
+      Logger().i('Mock services initialized successfully - DEMO MODE ACTIVE');
+    } else {
+      // Initialize real service locator (for production)
+      await serviceLocator.initialize(
+        config: const ServiceLocatorConfig(
+          enableLogging: AppConfig.enableLogging,
+          enableHealthChecks: true,
+          healthCheckInterval: Duration(seconds: 30),
+        ),
+      );
+      
+      Logger().i('Production services initialized successfully');
+    }
     
   } catch (e, stackTrace) {
     Logger().e(
@@ -183,7 +201,11 @@ class _POSMobileAppState extends State<POSMobileApp> with WidgetsBindingObserver
   }
 
   void _cleanupServices() {
-    serviceLocator.dispose();
+    if (AppConfig.enableMockMode) {
+      MockServiceLocator.instance.dispose();
+    } else {
+      serviceLocator.dispose();
+    }
     Hive.close();
   }
 
@@ -228,7 +250,7 @@ class _POSMobileAppState extends State<POSMobileApp> with WidgetsBindingObserver
             
             // Navigation configuration
             onGenerateRoute: AppRouter.generateRoute,
-            initialRoute: AppRoutes.splash,
+            initialRoute: AppConfig.enableMockMode ? AppRoutes.home : AppRoutes.splash,
             
             // Localization support
             supportedLocales: const [

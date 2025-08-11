@@ -5,6 +5,12 @@ import 'package:responsive_framework/responsive_framework.dart';
 import 'routes.dart';
 import '../presentation/screens/splash_screen.dart';
 import '../presentation/screens/login_screen.dart';
+import '../presentation/screens/home_screen.dart';
+import '../presentation/screens/audit_count_screen.dart';
+import '../presentation/screens/purchase_bill_screen.dart';
+import '../presentation/screens/products_screen.dart';
+import '../presentation/screens/reports_screen.dart';
+import '../presentation/screens/settings_screen.dart';
 import '../core/services/service_locator.dart';
 
 /// Custom route transition animations
@@ -42,8 +48,8 @@ class RouteTransitionConfig {
 /// Authentication guard for protected routes
 class AuthGuard {
   static bool isAuthenticated() {
-    // TODO: Implement actual authentication check
-    return false;
+    // In demo mode, always return true for easy navigation
+    return true;
   }
 
   static bool canAccess(String route) {
@@ -107,10 +113,33 @@ class AppRouter {
         break;
 
       case AppRoutes.dashboard:
-        screen = _buildPlaceholderScreen('Dashboard');
+      case AppRoutes.home:
+        screen = const HomeScreen();
         config = const RouteTransitionConfig(
           type: RouteTransitionType.fade,
           duration: Duration(milliseconds: 250),
+        );
+        break;
+
+      case AppRoutes.auditCount:
+        screen = const AuditCountScreen();
+        config = const RouteTransitionConfig(
+          type: RouteTransitionType.slide,
+        );
+        break;
+
+      case AppRoutes.purchaseBill:
+        screen = const PurchaseBillScreen();
+        config = const RouteTransitionConfig(
+          type: RouteTransitionType.slide,
+        );
+        break;
+
+      case AppRoutes.products:
+      case AppRoutes.productList:
+        screen = const ProductsScreen();
+        config = const RouteTransitionConfig(
+          type: RouteTransitionType.slide,
         );
         break;
 
@@ -129,14 +158,14 @@ class AppRouter {
         break;
 
       case AppRoutes.reports:
-        screen = _buildPlaceholderScreen('Reports');
+        screen = const ReportsScreen();
         config = const RouteTransitionConfig(
           type: RouteTransitionType.slide,
         );
         break;
 
       case AppRoutes.settings:
-        screen = _buildPlaceholderScreen('Settings');
+        screen = const SettingsScreen();
         config = const RouteTransitionConfig(
           type: RouteTransitionType.slide,
         );
